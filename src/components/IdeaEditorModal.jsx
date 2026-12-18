@@ -5,7 +5,7 @@ import { MarkdownPreview } from '../utils/markdown';
 
 const EDITABLE_STATUSES = IDEA_STATUSES.filter((status) => status !== '전체');
 
-export function IdeaEditorModal({ isOpen, initialIdea, onSave, onClose }) {
+export function IdeaEditorModal({ isOpen, initialIdea, onSave, onClose, isSaving }) {
   const [title, setTitle] = useState('');
   const [status, setStatus] = useState('아이디어 메모');
   const [targetFormat, setTargetFormat] = useState(IDEA_FORMATS[0]);
@@ -20,7 +20,7 @@ export function IdeaEditorModal({ isOpen, initialIdea, onSave, onClose }) {
       setTitle(initialIdea.title);
       setStatus(initialIdea.status);
       setTargetFormat(initialIdea.targetFormat);
-      setTagsInput(initialIdea.tags.join(', '));
+      setTagsInput((initialIdea.tags || []).join(', '));
       setContent(initialIdea.content);
     } else {
       setTitle('');
@@ -46,7 +46,7 @@ export function IdeaEditorModal({ isOpen, initialIdea, onSave, onClose }) {
 
   if (!isOpen) return null;
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const trimmedTitle = title.trim();
     const trimmedContent = content.trim();
@@ -65,8 +65,8 @@ export function IdeaEditorModal({ isOpen, initialIdea, onSave, onClose }) {
       .map((tag) => tag.trim().replace(/^#/, ''))
       .filter(Boolean);
 
-    onSave({
-      id: initialIdea?.id || `idea-${Date.now()}`,
+    await onSave({
+      id: initialIdea?.id,
       title: trimmedTitle,
       status,
       targetFormat,
@@ -94,7 +94,7 @@ export function IdeaEditorModal({ isOpen, initialIdea, onSave, onClose }) {
               {initialIdea ? '콘텐츠 아이디어 수정' : '새 콘텐츠 아이디어 작성'}
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              파일 업로드 없이 텍스트와 간단한 마크다운(## 제목, - 목록, **강조**)으로 바로 작성합니다.
+              파일 업로드 없이 텍스트와 간단한 마크다운(## 제목, - 목록, **강조**)으로 Firestore에 저장합니다.
             </p>
           </div>
 
@@ -234,15 +234,17 @@ export function IdeaEditorModal({ isOpen, initialIdea, onSave, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              disabled={isSaving}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
             >
               취소
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700"
+              disabled={isSaving}
+              className="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-60"
             >
-              {initialIdea ? '수정 저장하기' : '아이디어 저장하기'}
+              {isSaving ? '저장 중...' : initialIdea ? '수정 저장하기' : '아이디어 저장하기'}
             </button>
           </div>
         </form>

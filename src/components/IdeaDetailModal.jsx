@@ -3,7 +3,7 @@ import { Calendar, FileText, Pencil, Tag, Trash2, X } from 'lucide-react';
 import { MarkdownPreview } from '../utils/markdown';
 import { getIdeaStatusBadgeClass } from './ideaStyles';
 
-export function IdeaDetailModal({ idea, isAdminPreview, onEdit, onRequestDelete, onClose }) {
+export function IdeaDetailModal({ idea, isAdmin, onEdit, onRequestDelete, onClose }) {
   useEffect(() => {
     if (!idea) return undefined;
     const handleKeyDown = (event) => {
@@ -75,7 +75,7 @@ export function IdeaDetailModal({ idea, isAdminPreview, onEdit, onRequestDelete,
             태그
           </span>
           <div className="flex flex-wrap gap-2">
-            {idea.tags.map((tag) => (
+            {(idea.tags || []).map((tag) => (
               <span
                 key={tag}
                 className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
@@ -87,7 +87,7 @@ export function IdeaDetailModal({ idea, isAdminPreview, onEdit, onRequestDelete,
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-          {isAdminPreview ? (
+          {isAdmin ? (
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -107,7 +107,7 @@ export function IdeaDetailModal({ idea, isAdminPreview, onEdit, onRequestDelete,
               </button>
             </div>
           ) : (
-            <span className="text-xs text-slate-400">공개 열람 모드에서는 읽기만 가능합니다.</span>
+            <span className="text-xs text-slate-400">관리자만 수정 및 삭제할 수 있습니다.</span>
           )}
 
           <button

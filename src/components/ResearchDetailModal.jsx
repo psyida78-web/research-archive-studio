@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
-import { Calendar, ExternalLink, FileText, Tag, User, X } from 'lucide-react';
+import { Calendar, ExternalLink, FileText, Pencil, Tag, Trash2, User, X } from 'lucide-react';
 
-export function ResearchDetailModal({ item, onClose }) {
+export function ResearchDetailModal({ item, isAdmin, isSamplePreview, onEdit, onRequestDelete, onClose }) {
   useEffect(() => {
     if (!item) return undefined;
     const handleKeyDown = (event) => {
@@ -66,9 +66,7 @@ export function ResearchDetailModal({ item, onClose }) {
 
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">상세 연구 노트</h3>
-            <div className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
-              {item.detail}
-            </div>
+            <div className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">{item.detail}</div>
           </div>
 
           <div>
@@ -90,15 +88,38 @@ export function ResearchDetailModal({ item, onClose }) {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-          <a
-            href={item.externalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
-          >
-            <ExternalLink className="h-4 w-4" />
-            <span>{item.externalLabel || '외부 자료 링크 열기'}</span>
-          </a>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={item.externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+            >
+              <ExternalLink className="h-4 w-4" />
+              <span>{item.externalLabel || '외부 자료 링크 열기'}</span>
+            </a>
+
+            {isAdmin && !isSamplePreview && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onEdit(item)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <Pencil className="h-4 w-4" />
+                  수정
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRequestDelete(item.id)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  삭제
+                </button>
+              </>
+            )}
+          </div>
 
           <button
             type="button"

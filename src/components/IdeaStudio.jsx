@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Lightbulb, Pencil, Plus, RotateCcw, Search, ShieldAlert, Trash2 } from 'lucide-react';
+import { Database, Lightbulb, Lock, LogIn, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { ADMIN_EMAIL } from '../config/admin';
 import { IDEA_STATUSES } from '../data/sampleData';
 import { MarkdownPreview } from '../utils/markdown';
 import { IdeaDetailModal } from './IdeaDetailModal';
@@ -8,11 +9,14 @@ import { getIdeaStatusBadgeClass } from './ideaStyles';
 
 export function IdeaStudio({
   ideas,
-  isAdminPreview,
-  onSwitchToAdmin,
+  user,
+  isAdmin,
+  isLoading,
+  isSaving,
+  onLogin,
   onSaveIdea,
   onDeleteIdea,
-  onResetSampleData,
+  onSeedSampleIdeas,
 }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('전체');
@@ -28,10 +32,36 @@ export function IdeaStudio({
       const matchesStatus = selectedStatus === '전체' || idea.status === selectedStatus;
       if (!query) return matchesStatus;
 
-      const text = [idea.title, idea.content, idea.targetFormat, ...idea.tags].join(' ').toLowerCase();
+      const text = [idea.title, idea.content, idea.targetFormat, ...(idea.tags || [])].join(' ').toLowerCase();
       return matchesStatus && text.includes(query);
     });
   }, [ideas, searchQuery, selectedStatus]);
+
+  if (!isAdmin) {
+    return (
+      <section className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-xs">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+          <Lock className="h-6 w-6" />
+        </div>
+        <h2 className="mt-4 text-lg font-bold text-slate-900">콘텐츠 아이디어 노트는 관리자 전용 공간입니다</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
+          {user
+            ? `현재 로그인된 계정(${user.email})은 일반 방문자 권한입니다. 지정된 관리자 계정(${ADMIN_EMAIL})으로 로그인하면 초고를 작성·관리할 수 있습니다.`
+            : '비로그인 방문자는 공개된 연구 자료 열람만 가능합니다. 초고 및 아이디어를 작성·수정·삭제하려면 관리자 Google 계정으로 로그인해 주세요.'}
+        </p>
+        {!user && (
+          <button
+            type="button"
+            onClick={onLogin}
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800"
+          >
+            <LogIn className="h-4 w-4" />
+            관리자 Google 로그인
+          </button>
+        )}
+      </section>
+    );
+  }
 
   const handleCreateClick = () => {
     setEditingIdea(null);
@@ -44,14 +74,14 @@ export function IdeaStudio({
     setIsEditorOpen(true);
   };
 
-  const handleSave = (savedIdea) => {
-    onSaveIdea(savedIdea);
+  const handleSave = async (savedIdea) => {
+    await onSaveIdea(savedIdea);
     setIsEditorOpen(false);
     setEditingIdea(null);
   };
 
-  const handleConfirmDelete = (id) => {
-    onDeleteIdea(id);
+  const handleConfirmDelete = async (id) => {
+    await onDeleteIdea(id);
     setConfirmDeleteId(null);
     if (viewingIdea?.id === id) {
       setViewingIdea(null);
@@ -60,26 +90,6 @@ export function IdeaStudio({
 
   return (
     <section className="space-y-6">
-      {/* 공개 열람 모드일 때 안내 */}
-      {!isAdminPreview && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <div className="flex items-center gap-2.5">
-            <ShieldAlert className="h-5 w-5 shrink-0 text-emerald-700" />
-            <span>
-              현재 <strong>공개 열람 모드</strong>입니다. 새 초고를 작성하거나 수정·삭제하려면{' '}
-              <strong>관리자 미리보기(샘플)</strong>로 전환하세요.
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={onSwitchToAdmin}
-            className="rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800"
-          >
-            관리자 미리보기(샘플)로 전환
-          </button>
-        </div>
-      )}
-
       {/* 상단 제어 바 */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -96,26 +106,25 @@ export function IdeaStudio({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {isAdminPreview && (
-              <>
-                <button
-                  type="button"
-                  onClick={onResetSampleData}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  샘플 초기화
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCreateClick}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
-                >
-                  <Plus className="h-4 w-4" />
-                  새 아이디어 작성
-                </button>
-              </>
+            {ideas.length === 0 && (
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={onSeedSampleIdeas}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs font-semibold text-sky-800 transition hover:bg-sky-100 disabled:opacity-60"
+              >
+                <Database className="h-3.5 w-3.5" />
+                {isSaving ? '저장 중...' : '샘플 아이디어 DB에 넣기'}
+              </button>
             )}
+            <button
+              type="button"
+              onClick={handleCreateClick}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+            >
+              <Plus className="h-4 w-4" />
+              새 아이디어 작성
+            </button>
           </div>
         </div>
 
@@ -139,23 +148,42 @@ export function IdeaStudio({
       </div>
 
       {/* 아이디어 카드 목록 */}
-      {filteredIdeas.length === 0 ? (
+      {isLoading ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+          Firestore에서 아이디어 노트를 불러오는 중입니다...
+        </div>
+      ) : filteredIdeas.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
           <Lightbulb className="mx-auto h-10 w-10 text-slate-300" />
-          <h3 className="mt-3 text-base font-bold text-slate-800">표시할 콘텐츠 아이디어가 없습니다</h3>
+          <h3 className="mt-3 text-base font-bold text-slate-800">
+            {ideas.length === 0 ? '아직 Firestore에 저장된 아이디어가 없습니다' : '조건에 맞는 아이디어가 없습니다'}
+          </h3>
           <p className="mt-1 text-sm text-slate-500">
-            검색어나 상태 필터를 조정하거나 새로운 초고 메모를 작성해 보세요.
+            {ideas.length === 0
+              ? '새 아이디어를 직접 작성하거나 샘플 아이디어를 DB에 넣어 시작해 보세요.'
+              : '검색어나 상태 필터를 조정해 보세요.'}
           </p>
-          {isAdminPreview && (
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {ideas.length === 0 && (
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={onSeedSampleIdeas}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-800 hover:bg-sky-100 disabled:opacity-60"
+              >
+                <Database className="h-4 w-4" />
+                샘플 아이디어 DB에 넣기
+              </button>
+            )}
             <button
               type="button"
               onClick={handleCreateClick}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
             >
               <Plus className="h-4 w-4" />
               첫 아이디어 작성하기
             </button>
-          )}
+          </div>
         </div>
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
@@ -199,7 +227,7 @@ export function IdeaStudio({
                   </div>
 
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    {idea.tags.map((tag) => (
+                    {(idea.tags || []).map((tag) => (
                       <span
                         key={tag}
                         className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
@@ -219,48 +247,46 @@ export function IdeaStudio({
                     전체 초고 보기
                   </button>
 
-                  {isAdminPreview && (
-                    <div className="flex items-center gap-2">
-                      {isConfirmingDelete ? (
-                        <div className="flex items-center gap-1.5 rounded-lg bg-rose-50 px-2 py-1">
-                          <span className="text-xs font-semibold text-rose-700">삭제할까요?</span>
-                          <button
-                            type="button"
-                            onClick={() => handleConfirmDelete(idea.id)}
-                            className="rounded-md bg-rose-600 px-2 py-1 text-xs font-semibold text-white hover:bg-rose-700"
-                          >
-                            확인
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="rounded-md bg-white px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
-                          >
-                            취소
-                          </button>
-                        </div>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleEditClick(idea)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                            수정
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(idea.id)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            삭제
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {isConfirmingDelete ? (
+                      <div className="flex items-center gap-1.5 rounded-lg bg-rose-50 px-2 py-1">
+                        <span className="text-xs font-semibold text-rose-700">삭제할까요?</span>
+                        <button
+                          type="button"
+                          onClick={() => handleConfirmDelete(idea.id)}
+                          className="rounded-md bg-rose-600 px-2 py-1 text-xs font-semibold text-white hover:bg-rose-700"
+                        >
+                          확인
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="rounded-md bg-white px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                        >
+                          취소
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleEditClick(idea)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          수정
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(idea.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          삭제
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </article>
             );
@@ -271,6 +297,7 @@ export function IdeaStudio({
       <IdeaEditorModal
         isOpen={isEditorOpen}
         initialIdea={editingIdea}
+        isSaving={isSaving}
         onSave={handleSave}
         onClose={() => {
           setIsEditorOpen(false);
@@ -280,7 +307,7 @@ export function IdeaStudio({
 
       <IdeaDetailModal
         idea={viewingIdea}
-        isAdminPreview={isAdminPreview}
+        isAdmin={isAdmin}
         onEdit={handleEditClick}
         onRequestDelete={(id) => {
           setViewingIdea(null);
