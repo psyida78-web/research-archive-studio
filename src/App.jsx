@@ -209,7 +209,7 @@ export default function App() {
   const displayedResearchItems = isSampleFallback ? SAMPLE_RESEARCH_ITEMS : dbResearchItems;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100 text-slate-900">
       <TopStatusBar
         activeTab={activeTab}
         onTabChange={setActiveTab}
