@@ -1,0 +1,114 @@
+import React, { useEffect } from 'react';
+import { Calendar, ExternalLink, FileText, Tag, User, X } from 'lucide-react';
+
+export function ResearchDetailModal({ item, onClose }) {
+  useEffect(() => {
+    if (!item) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [item, onClose]);
+
+  if (!item) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="research-modal-title"
+    >
+      <div
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+              <FileText className="h-3.5 w-3.5" />
+              {item.category}
+            </span>
+            <h2 id="research-modal-title" className="text-xl font-bold leading-snug text-slate-900">
+              {item.title}
+            </h2>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-1">
+                <User className="h-3.5 w-3.5" />
+                {item.author}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="h-3.5 w-3.5" />
+                최근 정리: {item.updatedAt}
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            aria-label="상세 창 닫기"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="mt-5 space-y-5">
+          <div className="rounded-xl bg-slate-50 p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">한눈에 보는 요약</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{item.summary}</p>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">상세 연구 노트</h3>
+            <div className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+              {item.detail}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="mb-2 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <Tag className="h-3.5 w-3.5" />
+              키워드 태그
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {item.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+                >
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <a
+            href={item.externalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+          >
+            <ExternalLink className="h-4 w-4" />
+            <span>{item.externalLabel || '외부 자료 링크 열기'}</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            닫기
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
