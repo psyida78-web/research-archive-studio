@@ -1,5 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Database, ExternalLink, Info, Pencil, Plus, RotateCcw, Search, Tag, Trash2 } from 'lucide-react';
+import {
+  BookOpen,
+  Database,
+  ExternalLink,
+  Globe,
+  Info,
+  Lock,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Search,
+  Tag,
+  Trash2,
+} from 'lucide-react';
 import { getResearchTopicTheme } from '../config/topicThemes';
 import { RESEARCH_CATEGORIES } from '../data/sampleData';
 import { ResearchDetailModal } from './ResearchDetailModal';
@@ -9,7 +22,7 @@ export function ResearchArchive({
   items,
   isSampleFallback,
   isLoading,
-  isAdmin,
+  canManage,
   isSaving,
   onSaveItem,
   onDeleteItem,
@@ -18,6 +31,7 @@ export function ResearchArchive({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('전체');
   const [selectedTag, setSelectedTag] = useState('전체');
+  const [visibilityFilter, setVisibilityFilter] = useState('전체');
   const [activeItem, setActiveItem] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
@@ -35,27 +49,34 @@ export function ResearchArchive({
     const normalizedQuery = searchQuery.trim().toLowerCase();
 
     return items.filter((item) => {
+      const itemVis = item.visibility === 'private' ? 'private' : 'public';
+      const matchesVisibility =
+        visibilityFilter === '전체' ||
+        (visibilityFilter === '공개' && itemVis === 'public') ||
+        (visibilityFilter === '미공개' && itemVis === 'private');
       const matchesCategory = selectedCategory === '전체' || item.category === selectedCategory;
       const matchesTag = selectedTag === '전체' || (item.tags || []).includes(selectedTag);
 
       if (!normalizedQuery) {
-        return matchesCategory && matchesTag;
+        return matchesVisibility && matchesCategory && matchesTag;
       }
 
       const searchableText = [item.title, item.summary, item.detail, item.author, ...(item.tags || [])]
         .join(' ')
         .toLowerCase();
 
-      return matchesCategory && matchesTag && searchableText.includes(normalizedQuery);
+      return matchesVisibility && matchesCategory && matchesTag && searchableText.includes(normalizedQuery);
     });
-  }, [items, searchQuery, selectedCategory, selectedTag]);
+  }, [items, searchQuery, selectedCategory, selectedTag, visibilityFilter]);
 
-  const hasActiveFilter = searchQuery.trim() !== '' || selectedCategory !== '전체' || selectedTag !== '전체';
+  const hasActiveFilter =
+    searchQuery.trim() !== '' || selectedCategory !== '전체' || selectedTag !== '전체' || visibilityFilter !== '전체';
 
   const resetFilters = () => {
     setSearchQuery('');
     setSelectedCategory('전체');
     setSelectedTag('전체');
+    setVisibilityFilter('전체');
   };
 
   const handleOpenCreate = () => {
@@ -92,10 +113,10 @@ export function ResearchArchive({
             <Info className="h-5 w-5 shrink-0 text-sky-700" />
             <span>
               현재 Firestore 데이터베이스가 비어 있어 <strong>안내용 샘플 자료</strong>를 표시하고 있습니다.
-              {isAdmin && ' 아래 버튼으로 샘플 자료를 DB에 바로 저장하거나 새 자료를 등록해 보세요.'}
+              {canManage && ' 아래 버튼으로 샘플 자료(공개 + 미공개 예시 포함)를 DB에 저장해 보세요.'}
             </span>
           </div>
-          {isAdmin && (
+          {canManage && (
             <button
               type="button"
               disabled={isSaving}
@@ -155,7 +176,7 @@ export function ResearchArchive({
               })}
             </div>
 
-            {isAdmin && (
+            {canManage && (
               <button
                 type="button"
                 onClick={handleOpenCreate}
@@ -167,6 +188,31 @@ export function ResearchArchive({
             )}
           </div>
         </div>
+
+        {/* 연구진 전용 공개/미공개 필터 */}
+        {canManage && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-slate-500">공개 범위:</span>
+            {['전체', '공개', '미공개'].map((visOption) => (
+              <button
+                key={visOption}
+                type="button"
+                onClick={() => setVisibilityFilter(visOption)}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  visibilityFilter === visOption
+                    ? visOption === '미공개'
+                      ? 'bg-rose-600 text-white'
+                      : 'bg-slate-900 text-white'
+                    : 'border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                {visOption === '미공개' && <Lock className="h-3 w-3" />}
+                {visOption === '공개' && <Globe className="h-3 w-3" />}
+                <span>{visOption}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
@@ -235,24 +281,32 @@ export function ResearchArchive({
           {filteredItems.map((item) => {
             const isConfirmingDelete = confirmDeleteId === item.id;
             const theme = getResearchTopicTheme(item.category);
+            const isPrivate = item.visibility === 'private';
 
             return (
               <article
                 key={item.id}
                 className={`flex flex-col justify-between overflow-hidden rounded-2xl border shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${theme.cardShell}`}
               >
-                {/* 주제별 상단 컬러 바 */}
                 <div className={`h-2 w-full ${theme.topBar}`} aria-hidden="true" />
 
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${theme.badge}`}
-                      >
-                        <span className={`h-1.5 w-1.5 rounded-full ${theme.dot}`} aria-hidden="true" />
-                        {item.category}
-                      </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${theme.badge}`}
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${theme.dot}`} aria-hidden="true" />
+                          {item.category}
+                        </span>
+                        {isPrivate && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-800">
+                            <Lock className="h-3 w-3" />
+                            미공개
+                          </span>
+                        )}
+                      </div>
                       <span className="text-xs font-medium text-slate-500">{item.author}</span>
                     </div>
 
@@ -302,7 +356,7 @@ export function ResearchArchive({
                         상세 내용 보기
                       </button>
 
-                      {isAdmin && !isSampleFallback && (
+                      {canManage && !isSampleFallback && (
                         isConfirmingDelete ? (
                           <div className="flex items-center gap-1 rounded-lg bg-rose-50 px-2 py-1">
                             <span className="text-xs font-semibold text-rose-700">삭제?</span>
@@ -353,7 +407,7 @@ export function ResearchArchive({
 
       <ResearchDetailModal
         item={activeItem}
-        isAdmin={isAdmin}
+        canManage={canManage}
         isSamplePreview={isSampleFallback}
         onEdit={handleOpenEdit}
         onRequestDelete={(id) => {

@@ -11,7 +11,7 @@ import { getIdeaStatusBadgeClass } from './ideaStyles';
 export function IdeaStudio({
   ideas,
   user,
-  isAdmin,
+  canManage,
   isLoading,
   isSaving,
   onLogin,
@@ -40,17 +40,17 @@ export function IdeaStudio({
     });
   }, [ideas, searchQuery, selectedStatus, selectedFormat]);
 
-  if (!isAdmin) {
+  if (!canManage) {
     return (
       <section className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-rose-100 to-indigo-100 text-rose-700">
           <Lock className="h-6 w-6" />
         </div>
-        <h2 className="mt-4 text-lg font-bold text-slate-900">콘텐츠 아이디어 노트는 관리자 전용 공간입니다</h2>
+        <h2 className="mt-4 text-lg font-bold text-slate-900">콘텐츠 아이디어 노트는 연구진 전용 공간입니다</h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
           {user
-            ? `현재 로그인된 계정(${user.email})은 일반 방문자 권한입니다. 지정된 관리자 계정(${ADMIN_EMAIL})으로 로그인하면 초고를 작성·관리할 수 있습니다.`
-            : '비로그인 방문자는 공개된 연구 자료 열람만 가능합니다. 초고 및 아이디어를 작성·수정·삭제하려면 관리자 Google 계정으로 로그인해 주세요.'}
+            ? `현재 로그인된 계정(${user.email})은 일반 방문자 권한입니다. 관리자(${ADMIN_EMAIL})에게 공동연구자 권한 부여를 요청해 주세요.`
+            : '비로그인 방문자는 공개된 연구 자료 열람만 가능합니다. 초고 및 아이디어를 작성·수정·삭제하려면 연구진 Google 계정으로 로그인해 주세요.'}
         </p>
         {!user && (
           <button
@@ -59,7 +59,7 @@ export function IdeaStudio({
             className="mt-5 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800"
           >
             <LogIn className="h-4 w-4" />
-            관리자 Google 로그인
+            연구진 Google 로그인
           </button>
         )}
       </section>
@@ -346,7 +346,7 @@ export function IdeaStudio({
 
       <IdeaDetailModal
         idea={viewingIdea}
-        isAdmin={isAdmin}
+        isAdmin={canManage}
         onEdit={handleEditClick}
         onRequestDelete={(id) => {
           setViewingIdea(null);

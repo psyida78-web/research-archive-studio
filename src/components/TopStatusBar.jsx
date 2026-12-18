@@ -1,24 +1,40 @@
 import React from 'react';
-import { BookOpen, Eye, Lightbulb, LogIn, LogOut, ShieldAlert, ShieldCheck, Sparkles } from 'lucide-react';
+import {
+  BookOpen,
+  Bot,
+  Eye,
+  Lightbulb,
+  LogIn,
+  LogOut,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from 'lucide-react';
+import { USER_ROLES } from '../config/admin';
 
 export function TopStatusBar({
   activeTab,
   onTabChange,
   user,
-  isAdmin,
+  userRole,
   authLoading,
   onLogin,
   onLogout,
   researchCount,
   ideaCount,
+  taskCount,
 }) {
+  const canManage = userRole === 'admin' || userRole === 'researcher';
+  const roleInfo = USER_ROLES[userRole] || USER_ROLES.viewer;
+
   const renderStatusBadge = () => {
-    if (isAdmin) {
+    if (canManage) {
       return (
-        <div className="flex items-center gap-2 font-medium text-amber-900">
+        <div className="flex items-center gap-2 font-medium text-amber-950">
           <ShieldCheck className="h-4 w-4 shrink-0 text-amber-700" />
           <span>
-            현재 상태: <strong>관리자 모드</strong> ({user?.email}) — 연구 자료 및 아이디어의 작성·수정·삭제가 가능합니다.
+            현재 권한: <strong>{roleInfo.label}</strong> ({user?.email}) — 미공개 자료, 미팅 분석, AI 도구를 모두 사용할 수 있습니다.
           </span>
         </div>
       );
@@ -29,7 +45,7 @@ export function TopStatusBar({
         <div className="flex items-center gap-2 font-medium text-slate-700">
           <ShieldAlert className="h-4 w-4 shrink-0 text-slate-500" />
           <span>
-            현재 상태: <strong>방문자 열람 모드</strong> ({user.email}) — 지정된 관리자 계정이 아니므로 읽기만 가능합니다.
+            현재 권한: <strong>{roleInfo.label}</strong> ({user.email}) — 허가된 연구진이 아니므로 공개 자료 열람만 가능합니다.
           </span>
         </div>
       );
@@ -47,10 +63,9 @@ export function TopStatusBar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 shadow-xs backdrop-blur">
-      {/* 상단 인증·권한 상태 배너 */}
       <div
         className={
-          isAdmin
+          canManage
             ? 'border-b border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50/70 px-4 py-2 text-xs'
             : user
               ? 'border-b border-slate-200 bg-slate-100/90 px-4 py-2 text-xs'
@@ -79,35 +94,32 @@ export function TopStatusBar({
                 className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800"
               >
                 <LogIn className="h-3.5 w-3.5" />
-                관리자 Google 로그인
+                연구진 Google 로그인
               </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* 메인 네비게이션 */}
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white shadow-sm">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold tracking-wide text-indigo-600">교육학 연구자의 컬러 아카이브</p>
+            <p className="text-xs font-semibold tracking-wide text-indigo-600">교육학 연구실 통합 워크스페이스</p>
             <h1 className="text-xl font-bold tracking-tight text-slate-900">
-              연구 아카이브 &amp; 콘텐츠 아이디어 노트
+              연구 아카이브 &amp; AI 연구 코디네이터
             </h1>
           </div>
         </div>
 
-        <nav className="flex items-center gap-2 rounded-xl bg-slate-100/90 p-1" aria-label="주요 메뉴">
+        <nav className="flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-100/90 p-1" aria-label="주요 메뉴">
           <button
             type="button"
             onClick={() => onTabChange('research')}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-              activeTab === 'research'
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+              activeTab === 'research' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <BookOpen className="h-4 w-4" />
@@ -119,20 +131,45 @@ export function TopStatusBar({
 
           <button
             type="button"
+            onClick={() => onTabChange('hub')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+              activeTab === 'hub' ? 'bg-white text-violet-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Bot className="h-4 w-4" />
+            <span>미팅·AI 분석</span>
+            {canManage && (
+              <span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-bold text-violet-700">
+                {taskCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={() => onTabChange('ideas')}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-              activeTab === 'ideas'
-                ? 'bg-white text-rose-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+              activeTab === 'ideas' ? 'bg-white text-rose-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <Lightbulb className="h-4 w-4" />
             <span>콘텐츠 아이디어</span>
-            {isAdmin && (
+            {canManage && (
               <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">
                 {ideaCount}
               </span>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onTabChange('governance')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+              activeTab === 'governance' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Users className="h-4 w-4" />
+            <span>권한·보안·운영</span>
           </button>
         </nav>
       </div>

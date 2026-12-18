@@ -4,11 +4,16 @@ export const IDEA_STATUSES = ['전체', '아이디어 메모', '초고 작성중
 
 export const IDEA_FORMATS = ['블로그 칼럼', '뉴스레터', '강의 슬라이드 개요', '학회 발표 초안'];
 
+export const TASK_STATUSES = ['전체', '할 일', '진행 중', '완료'];
+
+export const TASK_PRIORITIES = ['높음', '보통', '낮음'];
+
 export const SAMPLE_RESEARCH_ITEMS = [
   {
     id: 'res-1',
     title: '생성형 AI 기반 형성평가 피드백이 대학생의 자기조절학습에 미치는 영향',
     category: '학술 논문',
+    visibility: 'public',
     author: '교육공학연구학회 · 2025',
     year: '2025',
     updatedAt: '2026-11-12',
@@ -24,6 +29,7 @@ export const SAMPLE_RESEARCH_ITEMS = [
     id: 'res-2',
     title: '교육과정 재구성과 백워드 설계(Backward Design) 워크숍 강의안',
     category: '강의안·자료',
+    visibility: 'public',
     author: '교수자 연구실 아카이브 · 2026',
     year: '2026',
     updatedAt: '2026-12-01',
@@ -39,6 +45,7 @@ export const SAMPLE_RESEARCH_ITEMS = [
     id: 'res-3',
     title: '질적 연구에서의 주제 분석(Thematic Analysis) 코딩 절차 가이드',
     category: '연구 보고서',
+    visibility: 'public',
     author: '질적연구방법론 세미나 · 2024',
     year: '2024',
     updatedAt: '2026-10-18',
@@ -54,6 +61,7 @@ export const SAMPLE_RESEARCH_ITEMS = [
     id: 'res-4',
     title: '2026 디지털 교육 전환과 교사의 AI 리터러시 역량 프레임워크',
     category: '정책·트렌드',
+    visibility: 'public',
     author: '교육정책동향 브리프 · 2026',
     year: '2026',
     updatedAt: '2026-12-10',
@@ -69,6 +77,7 @@ export const SAMPLE_RESEARCH_ITEMS = [
     id: 'res-5',
     title: '플립드 러닝 기반 교육학 세미나 수업의 상호작용 패턴 분석',
     category: '학술 논문',
+    visibility: 'public',
     author: '한국교육학연구 · 2025',
     year: '2025',
     updatedAt: '2026-09-25',
@@ -79,6 +88,22 @@ export const SAMPLE_RESEARCH_ITEMS = [
     tags: ['플립드러닝', '수업설계', '발문전략', '고등교육'],
     externalUrl: 'https://www.riss.kr/',
     externalLabel: 'RISS 논문 정보 보기',
+  },
+  {
+    id: 'res-6',
+    title: '[미공개] 2027 IRB 심의용 예비 실험 교사 면담 프로토콜 초안',
+    category: '연구 보고서',
+    visibility: 'private',
+    author: '연구실 내부 문건 · 2026',
+    year: '2026',
+    updatedAt: '2026-12-17',
+    summary:
+      '학술지 투고 및 IRB 심의 전 단계로, 연구진 계정으로 로그인한 경우에만 열람할 수 있는 내부 면담 질문지 초안입니다.',
+    detail:
+      '• 1차 면담 대상: 중등 교사 8명 (경력 5~15년)\n• 핵심 질문 축: AI 수업 도구 도입 전후 교사의 수업 설계 시간 변화, 학생 피드백 질적 변화, 윤리적 우려 지점\n• 주의사항: 외부 공개 전 익명화 기준과 동의서 문구 최종 검토가 필요합니다.',
+    tags: ['IRB심의', '미공개초안', '교사면담'],
+    externalUrl: 'https://drive.google.com/',
+    externalLabel: '연구진 전용 드라이브 폴더',
   },
 ];
 
@@ -129,5 +154,64 @@ export const SAMPLE_CONTENT_IDEAS = [
 - 면담 직후 24시간 안에 현장 메모(Field Note) 남기기
 - 초기 코드는 길어도 좋으니 참여자의 표현을 살려 적기
 - 동료 연구자 1명과 코드 정의를 소리 내어 설명해 보기`,
+  },
+];
+
+export const SAMPLE_MEETING_NOTES = [
+  {
+    id: 'meet-1',
+    title: '12월 정기 연구진 세미나: AI 형성평가 후속 실험 설계 점검',
+    meetingDate: '2026-12-15',
+    participants: '연구책임자, 박사과정 2명, 석사과정 1명',
+    agenda: '1) 2025년 실험 데이터 추가 분석 여부, 2) 2027 IRB 심의 서류 일정 확정',
+    notes:
+      '• 지난 16주 교양 강좌 실험에서 중하위권 학습자의 힌트 클릭 로그가 유의미한 매개 효과를 보이는지 추가 회귀분석을 진행하기로 결정.\n• 예비 교사 대상 백워드 설계 워크숍과 AI 피드백 도구를 결합한 파일럿 수업을 내년 3월 개강 직후 적용할 계획.\n• 교사 심층 면담 질문지(미공개 문서 res-6)의 윤리적 고려 문항 보완이 다음 주까지 필요함.',
+    updatedAt: '2026-12-15',
+  },
+  {
+    id: 'meet-2',
+    title: '질적 연구 코딩 교차 검토 미팅 (1차 전사본)',
+    meetingDate: '2026-12-11',
+    participants: '연구책임자, 공동연구자 1명',
+    agenda: '교사 면담 3명의 초기 코드 일관성 검토 및 주제 지도 초안',
+    notes:
+      '• 참여자 A와 C의 인터뷰에서 공통적으로 "AI 추천 문항을 그대로 쓰지 않고 교실 맥락에 맞게 재번역한다"는 패턴이 도출됨.\n• 상위 주제로 "교사의 AI 재맥락화 역량"을 설정하고, 나머지 5명 전사본 코딩을 다음 달 초까지 완료하기로 함.',
+    updatedAt: '2026-12-11',
+  },
+];
+
+export const SAMPLE_RESEARCH_TASKS = [
+  {
+    id: 'task-1',
+    title: 'IRB 심의용 교사 면담 질문지 익명화·동의서 문구 보완',
+    description: '미공개 초안(res-6)의 3번 문항을 현장 교사 부담을 줄이는 개방형 질문으로 수정하고 IRB 서식에 반영합니다.',
+    priority: '높음',
+    status: '진행 중',
+    sourceType: 'AI 도출',
+    assignee: '연구책임자',
+    dueDate: '2026-12-24',
+    updatedAt: '2026-12-16',
+  },
+  {
+    id: 'task-2',
+    title: '형성평가 힌트 로그 매개효과 추가 통계 분석',
+    description: '142명 데이터셋에서 중하위권 학습자의 힌트 사용 빈도와 자기조절학습 점수 간 매개효과를 검증합니다.',
+    priority: '높음',
+    status: '할 일',
+    sourceType: 'AI 도출',
+    assignee: '박사과정 연구원',
+    dueDate: '2026-12-30',
+    updatedAt: '2026-12-15',
+  },
+  {
+    id: 'task-3',
+    title: '백워드 설계 워크숍 템플릿 2027 1학기판 업데이트',
+    description: 'GRASPS 수행평가 루브릭 예시에 AI 활용 윤리 체크 항목 2줄을 추가합니다.',
+    priority: '보통',
+    status: '완료',
+    sourceType: '직접 등록',
+    assignee: '연구실 전체',
+    dueDate: '2026-12-12',
+    updatedAt: '2026-12-12',
   },
 ];

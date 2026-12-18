@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { Globe, Lock, X } from 'lucide-react';
 import { RESEARCH_CATEGORIES } from '../data/sampleData';
 
 const EDITABLE_CATEGORIES = RESEARCH_CATEGORIES.filter((cat) => cat !== '전체');
@@ -7,6 +7,7 @@ const EDITABLE_CATEGORIES = RESEARCH_CATEGORIES.filter((cat) => cat !== '전체'
 export function ResearchEditorModal({ isOpen, initialItem, onSave, onClose, isSaving }) {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState(EDITABLE_CATEGORIES[0]);
+  const [visibility, setVisibility] = useState('public');
   const [author, setAuthor] = useState('');
   const [summary, setSummary] = useState('');
   const [detail, setDetail] = useState('');
@@ -20,6 +21,7 @@ export function ResearchEditorModal({ isOpen, initialItem, onSave, onClose, isSa
     if (initialItem) {
       setTitle(initialItem.title || '');
       setCategory(initialItem.category || EDITABLE_CATEGORIES[0]);
+      setVisibility(initialItem.visibility === 'private' ? 'private' : 'public');
       setAuthor(initialItem.author || '');
       setSummary(initialItem.summary || '');
       setDetail(initialItem.detail || '');
@@ -29,6 +31,7 @@ export function ResearchEditorModal({ isOpen, initialItem, onSave, onClose, isSa
     } else {
       setTitle('');
       setCategory(EDITABLE_CATEGORIES[0]);
+      setVisibility('public');
       setAuthor('');
       setSummary('');
       setDetail('');
@@ -78,6 +81,7 @@ export function ResearchEditorModal({ isOpen, initialItem, onSave, onClose, isSa
       id: initialItem?.id,
       title: trimmedTitle,
       category,
+      visibility,
       author: author.trim() || '교수자 연구실 아카이브',
       summary: trimmedSummary,
       detail: detail.trim() || trimmedSummary,
@@ -106,7 +110,7 @@ export function ResearchEditorModal({ isOpen, initialItem, onSave, onClose, isSa
               {initialItem ? '연구 자료 수정' : '새 연구 자료 등록'}
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              파일을 직접 올리지 않고 Google Drive·논문 URL과 요약을 Firestore에 저장합니다.
+              공개 범위를 선택해 미공개 내부 자료를 연구진에게만 안전하게 공유할 수 있습니다.
             </p>
           </div>
           <button
@@ -143,7 +147,7 @@ export function ResearchEditorModal({ isOpen, initialItem, onSave, onClose, isSa
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="res-category" className="block text-xs font-bold text-slate-700">
-                분류
+                주제 분류
               </label>
               <select
                 id="res-category"
@@ -160,18 +164,48 @@ export function ResearchEditorModal({ isOpen, initialItem, onSave, onClose, isSa
             </div>
 
             <div>
-              <label htmlFor="res-author" className="block text-xs font-bold text-slate-700">
-                출처 / 학회 / 연도
-              </label>
-              <input
-                id="res-author"
-                type="text"
-                value={author}
-                onChange={(event) => setAuthor(event.target.value)}
-                placeholder="예: 교육공학연구 · 2026"
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
-              />
+              <span className="block text-xs font-bold text-slate-700">접근 권한 (공개 범위)</span>
+              <div className="mt-1.5 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibility('public')}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    visibility === 'public'
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                      : 'border-slate-200 bg-slate-50 text-slate-600'
+                  }`}
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  전체 공개
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibility('private')}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                    visibility === 'private'
+                      ? 'border-rose-500 bg-rose-50 text-rose-800'
+                      : 'border-slate-200 bg-slate-50 text-slate-600'
+                  }`}
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  미공개(연구진)
+                </button>
+              </div>
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="res-author" className="block text-xs font-bold text-slate-700">
+              출처 / 학회 / 연도
+            </label>
+            <input
+              id="res-author"
+              type="text"
+              value={author}
+              onChange={(event) => setAuthor(event.target.value)}
+              placeholder="예: 교육공학연구 · 2026"
+              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+            />
           </div>
 
           <div>
